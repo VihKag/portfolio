@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   Design tokens — Swiss minimalism: white, black, gray.
+   Token names are roles, not colours: "ink" = surfaces, "paper" = text.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-ink-950: #ffffff; /* page */
+  --color-ink-900: #f4f4f4; /* raised surface */
+  --color-ink-850: #ececec;
+  --color-ink-800: #e6e6e6; /* oversized footer signature */
+  --color-line: rgb(17 17 17 / 0.1);
+  --color-line-strong: rgb(17 17 17 / 0.24);
+  --color-paper: #111111; /* primary text — 18.9:1 on white */
+  --color-mute: #555555; /* secondary text — 7.5:1 on white */
+  --color-faint: #737373; /* annotations — 4.7:1 on white (WCAG AA) */
+  --color-signal: #111111; /* emphasis = black; no colour accent */
+  --color-signal-dim: rgb(17 17 17 / 0.06);
+  --color-violet: #737373; /* planned / paused — gray */
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-ink-950 font-sans text-paper antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-ink-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+  [id] {
+    scroll-margin-top: 4rem;
+  }
+  section[id] {
+    scroll-margin-top: -2rem;
+  }
+}
+
+@layer components {
+  /* Small label for categories and section names */
+  .label {
+    @apply font-sans text-[13px] font-medium uppercase tracking-[0.06em] text-mute;
+  }
+  /* Display headline */
+  .display {
+    @apply font-sans font-bold leading-[1] tracking-[-0.035em];
+  }
+  /* Page container */
+  .shell {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12;
+  }
+  /* Hairline grid backdrop */
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 96px 96px;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(17 17 17 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(17 17 17 / 0);
+  }
+}
+@keyframes grid-drift {
+  to {
+    background-position: 96px 96px;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-blink {
+  animation: blink 1.1s steps(1) infinite;
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1.8s var(--ease-out-expo) infinite;
+}
+.animate-grid-drift {
+  animation: grid-drift 24s linear infinite;
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blink,
+  .animate-pulse-dot,
+  .animate-grid-drift,
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Print / "Save as PDF": the page becomes a plain résumé. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 13mm;
+  }
+  html {
+    font-size: 12px;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .shell {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  /* Scroll-reveal content that was never scrolled into view must still print. */
+  #main * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  #main a {
+    text-decoration: none;
+  }
+  #main section {
+    break-inside: auto;
+  }
+  #main li {
+    break-inside: avoid;
+  }
+  #contact {
+    display: none;
+  }
+  .lg\:sticky {
+    position: static !important;
+  }
+}
