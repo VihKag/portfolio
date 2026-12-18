@@ -6,7 +6,7 @@ import { Reveal } from '../ui/Reveal'
 
 export function Lab() {
   return (
-    <CvSection id="lab" title="Other projects" note={<p>Earlier work across web, mobile and computer vision.</p>}>
+    <CvSection id="lab" title="Other projects" note={<p>Side projects and earlier work across AI, web, mobile and computer vision.</p>}>
       <ul className="divide-y divide-line border-y border-line print:border-0">
         {experiments.map((e, i) => (
           <Reveal as="li" key={e.id} delay={i * 0.04}>

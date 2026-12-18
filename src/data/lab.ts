@@ -1,5 +1,5 @@
 /**
- * Other work — interests and earlier projects from public repositories.
+ * Other work — interests, side projects and earlier projects from public repositories.
  */
 
 export const interests = [
@@ -22,6 +22,14 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
+  {
+    id: 'EXP-00',
+    name: 'MangaLens AI',
+    note: 'Chrome extension that reads the text in manga and comic images, translates it with an LLM and redraws it inside each speech bubble, with a local Python OCR and inpainting API.',
+    stack: ['TypeScript', 'React', 'WXT', 'Python', 'FastAPI', 'PaddleOCR', 'OpenCV'],
+    year: '2026',
+    href: 'https://github.com/VihKag/mangalens-ai',
+  },
   {
     id: 'EXP-01',
     name: 'MessageApp',

@@ -54,7 +54,7 @@ export const about = {
   intro: [
     'I am a software engineer working on internal business systems in the manufacturing industry — BPM workflows, ERP-linked reporting and the SQL Server logic underneath them.',
     'Day to day that means reading real business processes, finding where the data and the approvals actually flow, and turning that into software people across departments can rely on.',
-    'I also design and build AI-powered tools end to end — most recently MangaLens AI, a Chrome extension that combines OCR, LLM translation and image inpainting on top of a Python API. I like to understand a problem fully before choosing the technology.',
+    'I also build complete systems for the same domain: a warehouse management system with a handheld scanner app, a production KPI dashboard, and an AI assistant that answers factory questions in Vietnamese with read-only, permission-checked SQL. I like to understand a problem fully before choosing the technology.',
   ],
   philosophy:
     'Good software is not just about making things work. It is about understanding the problem, designing the right solution, and building something that remains useful over time.',

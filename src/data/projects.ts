@@ -42,123 +42,8 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    slug: 'mangalens-ai',
-    code: 'CF-01',
-    name: 'MangaLens AI',
-    kind: 'Chrome extension',
-    period: '2026 — present',
-    status: { label: 'Actively developed', tone: 'in-progress' },
-    summary:
-      'A Chrome extension that reads the text inside manga, manhwa and comic images, translates it with an LLM, erases the original lettering and redraws the translation inside each speech bubble.',
-    demo: {
-      src: './media/mangalens-demo.mp4',
-      poster: './media/mangalens-demo-poster.jpg',
-      duration: '1:15',
-      caption:
-        'Screen recording of the extension in its built-in PDF viewer: Japanese, Korean and Chinese pages translated in place. Test pages are drawn for the project; on-screen captions are in Vietnamese.',
-    },
-    problem:
-      'Comic pages are images, so the browser’s built-in translation cannot read them. Readers either wait for community translations or copy text by hand. The tool had to work on any website, keep API keys out of the browser, run without infrastructure costs, and never break the pages it runs on.',
-    solution: [
-      'Manifest V3 extension built with WXT, React 19 and strict TypeScript. The on-page UI lives inside a Shadow DOM so the host site’s CSS cannot leak in or out.',
-      'A local FastAPI backend does the heavy work: PaddleOCR for Japanese (including vertical text), Korean, Chinese and English; LLM translation; and OpenCV inpainting to remove the original text.',
-      'Every network call goes through the background service worker. API keys live only in the backend’s git-ignored .env file — never in the extension.',
-      'Translations are drawn as fixed-position elements over the page, auto-fitting the font to the largest rectangle inside each detected speech bubble.',
-    ],
-    architecture: {
-      caption: 'Message-passing between extension contexts, one HTTP boundary to a localhost-only backend.',
-      layers: [
-        {
-          label: 'Browser',
-          nodes: [
-            { name: 'Popup / Options', note: 'React' },
-            { name: 'Content script', note: 'Shadow DOM UI' },
-            { name: 'PDF viewer', note: 'pdf.js' },
-          ],
-        },
-        {
-          label: 'Extension core',
-          nodes: [
-            { name: 'Background service worker', note: 'typed messaging' },
-            { name: 'Cache', note: 'SHA-256 keyed, LRU' },
-          ],
-        },
-        {
-          label: 'Local backend · 127.0.0.1',
-          nodes: [
-            { name: '/ocr', note: 'PaddleOCR' },
-            { name: '/translate', note: 'Groq → Gemini' },
-            { name: '/inpaint', note: 'OpenCV' },
-          ],
-        },
-      ],
-    },
-    stack: [
-      'TypeScript',
-      'React 19',
-      'WXT',
-      'Tailwind CSS v4',
-      'Zustand',
-      'Vitest',
-      'pdf.js',
-      'Python 3.12',
-      'FastAPI',
-      'PaddleOCR',
-      'OpenCV',
-      'Groq / Gemini API',
-    ],
-    features: [
-      { name: 'Region select & translate (Alt+Shift+L)', status: 'shipped' },
-      { name: 'One-click “translate visible images”', status: 'shipped' },
-      { name: 'In-image mode: erase text + fill speech bubbles', status: 'shipped' },
-      { name: 'Source/target language selection (ja · ko · zh · en · vi)', status: 'shipped' },
-      { name: 'Translation styles & personal glossary', status: 'shipped' },
-      { name: 'OCR + translation cache, prefetch of next images', status: 'shipped' },
-      { name: 'Built-in PDF viewer', status: 'shipped' },
-      { name: 'Fallback OCR model for hard-to-read text', status: 'in-progress' },
-      { name: 'Docker image & token auth for remote hosting', status: 'shipped' },
-    ],
-    decisions: [
-      {
-        title: 'Inject the content script on demand',
-        why: 'No broad host permission is requested. The extension reads nothing on a page until the user activates it.',
-      },
-      {
-        title: 'Lock the backend to localhost',
-        why: 'Listens on 127.0.0.1 only, requires a custom client header, returns no CORS headers and checks the Host header — so a random web page cannot spend the user’s LLM quota, and DNS-rebinding is blocked.',
-      },
-      {
-        title: 'OpenCV inpainting instead of an AI model',
-        why: 'An AI inpainting model would add roughly a gigabyte of PyTorch. Classical Telea inpainting runs on CPU in milliseconds per region and was good enough on the test set.',
-      },
-      {
-        title: 'Keep the slower OCR detector',
-        why: 'A benchmark showed the mobile detector was about 2.5× faster, but it broke Korean detection and missed short Japanese columns. Accuracy won.',
-      },
-      {
-        title: 'Provider abstraction with fallback',
-        why: 'Groq first, Gemini on 429/5xx/network errors, one retry on malformed JSON. Both offer free tiers, so translation has no per-request cost.',
-      },
-    ],
-    challenges: [
-      {
-        title: 'Screen captures that don’t line up',
-        body: 'Chrome rounds screenshot sizes at fractional device-pixel ratios (1.25, 1.1…). The crop scale is now measured from the real capture width instead of trusting devicePixelRatio.',
-      },
-      {
-        title: 'Browser capture rate limit',
-        body: 'Chrome allows about two visible-tab captures per second. Regions that are fully on screen are batched into a single capture.',
-      },
-      {
-        title: 'Keeping decisions traceable',
-        body: 'Each architectural choice is recorded with its reason (D1–D49) in the project docs, so later changes can be checked against why things were done.',
-      },
-    ],
-    links: [{ label: 'GitHub', href: 'https://github.com/VihKag/mangalens-ai' }],
-  },
-  {
     slug: 'wms',
-    code: 'CF-02',
+    code: 'CF-01',
     name: 'WMS',
     kind: 'Warehouse management system',
     period: '2026',
@@ -318,6 +203,216 @@ export const projects: Project[] = [
       {
         title: 'Building for SQL Server 2014',
         body: 'No JSON functions, no row-level security, no CREATE OR ALTER. The database setup script is idempotent, and the SQL generated by EF Core was inspected to confirm it runs on that version.',
+      },
+    ],
+    links: [],
+  },
+  {
+    slug: 'ai-manufacturing-assistant',
+    code: 'CF-02',
+    name: 'AI Manufacturing Assistant',
+    kind: 'Manufacturing data app with an AI assistant',
+    period: '2026',
+    status: { label: 'In development', tone: 'in-progress' },
+    summary:
+      'A manufacturing management web app — KPI dashboard, production, quality, machine and warehouse pages, six reports with Excel export — with an AI chat that answers questions in Vietnamese from the factory database. Answers come from tested KPI tools or from SQL the AI writes, which is checked, run read-only and limited to the factories the user is allowed to see.',
+    demo: {
+      src: './media/ama-demo.mp4',
+      poster: './media/ama-demo-poster.jpg',
+      duration: '2:28',
+      caption:
+        'Screen recording with demo data: the dashboard, AI answers with a chart, a table and their data source, a follow-up question, a question answered with checked SQL, refusals for a factory outside the user’s scope and for a request to change data, then an AI report summary. The app and its answers are in Vietnamese; answers were generated live by a free cloud model.',
+    },
+    problem:
+      'Factory managers want answers such as “which line stopped most this month?” without waiting for someone to build a report. Letting an LLM query the database is risky: it can invent numbers, read data the user may not see, or run harmful SQL. The app also had to run on SQL Server 2014 with Windows authentication only, cost nothing to operate, and keep a single source of truth for KPI formulas.',
+    solution: [
+      'ASP.NET Core 10 Web API with EF Core and SQL Server; React 19 + Vite front end in JavaScript with Tailwind CSS and Recharts; Docker Compose with nginx for deployment.',
+      'The AI chooses an action through a JSON protocol that works with any OpenAI-compatible model: call a KPI tool that reuses the dashboard and report services, ask a clarifying question, refuse, or write SQL for questions no tool covers.',
+      'AI-written SQL is parsed with Microsoft’s T-SQL parser (ScriptDom) and rejected unless it is a single SELECT on the reporting views — no stacked statements, system tables, 3- or 4-part names or hints. It then runs under a database user that can only read those views, with a row cap and a timeout.',
+      'Each user’s factories and lines are enforced inside SQL Server, so a view returns no rows when no scope is set. Every answer shows its data source, and a number check flags figures in the AI text that are not in the computed results.',
+      'Five roles with per-factory data scope, forced password change, and an AI query log that records each question with its tool or SQL, outcome and token use.',
+    ],
+    architecture: {
+      caption: 'AI tools call the same services as the dashboard; AI-written SQL can only reach the read-only reporting views.',
+      layers: [
+        {
+          label: 'Browser',
+          nodes: [
+            { name: 'React SPA', note: 'dashboard · lists · reports' },
+            { name: 'AI chat', note: 'Vietnamese · chart / table' },
+          ],
+        },
+        {
+          label: 'ASP.NET Core 10 API',
+          nodes: [
+            { name: 'KPI services', note: 'one formula class' },
+            { name: 'AI orchestration', note: 'JSON actions · tools' },
+            { name: 'SQL checker', note: 'ScriptDom · SELECT only' },
+          ],
+        },
+        {
+          label: 'Data & model',
+          nodes: [
+            { name: 'SQL Server tables', note: 'EF Core' },
+            { name: 'Reporting views', note: 'read-only user · row scope' },
+            { name: 'LLM', note: 'Groq free tier or Ollama' },
+          ],
+        },
+      ],
+    },
+    stack: [
+      'C#',
+      'ASP.NET Core 10',
+      'Entity Framework Core',
+      'SQL Server',
+      'T-SQL',
+      'ScriptDom',
+      'React 19',
+      'Vite',
+      'JavaScript',
+      'Tailwind CSS',
+      'Recharts',
+      'xUnit',
+      'Vitest',
+      'Docker',
+      'nginx',
+      'GitHub Actions',
+      'Groq / Ollama',
+    ],
+    features: [
+      { name: 'Dashboard: production, quality, machine and warehouse KPIs against targets', status: 'shipped' },
+      { name: 'Production, quality, machine and warehouse lists with detail pages', status: 'shipped' },
+      { name: 'Six reports with Excel export and print', status: 'shipped' },
+      { name: 'AI chat in Vietnamese with charts, tables and the data source of every answer', status: 'shipped' },
+      { name: 'One-click AI summary on reports', status: 'shipped' },
+      { name: 'Roles, per-factory data scope and user management', status: 'shipped' },
+      { name: 'AI query log for administrators', status: 'shipped' },
+      { name: 'Docker Compose with nginx and a deployment guide', status: 'shipped' },
+      { name: 'First CI run on GitHub (tests on SQL Server 2022, compose smoke test)', status: 'in-progress' },
+    ],
+    decisions: [
+      {
+        title: 'Read-only SQL through an impersonated user',
+        why: 'The server allows Windows authentication only, so a separate SQL login was not an option. AI-written SQL runs as a database user created without a login, entered with EXECUTE AS on a non-pooled connection; its only right is SELECT on the reporting schema. Base tables were confirmed denied on the local server.',
+      },
+      {
+        title: 'Row scope without row-level security',
+        why: 'SQL Server 2014 has neither row-level security nor SESSION_CONTEXT. Scope is computed once in C# and handed to SQL as data through a scope table and CONTEXT_INFO; with no context set, the views return nothing.',
+      },
+      {
+        title: 'One KPI formula class',
+        why: 'KPI formulas live in one pure static class used by the dashboard, the reports and the AI tools, so a chat answer cannot disagree with the dashboard.',
+      },
+      {
+        title: 'One provider, no automatic fallback',
+        why: 'A single OpenAI-compatible provider is configured — Groq’s free tier for the demo, or a local Ollama model for real data. With no fallback, a paid key can never be used by accident.',
+      },
+      {
+        title: 'A JSON action protocol instead of vendor function calling',
+        why: 'The model replies with a small JSON action that the server validates, which works with any OpenAI-compatible model, including small local ones.',
+      },
+    ],
+    challenges: [
+      {
+        title: 'Proving the numbers',
+        body: 'Integration tests recompute the dashboard KPIs with plain SQL and compare them. AI tests use a scripted fake model to cover every path: tool answers, clarifications, refusals, rejected or repaired SQL, invented numbers and provider failures. Locally, 375 back-end and 110 front-end tests pass.',
+      },
+      {
+        title: 'Closing the gaps in the SQL checker',
+        body: 'Tests attack the checker with stacked statements, system tables, 3-part names, hints and disallowed functions. The impersonated user can still see system metadata in master, msdb and tempdb, so the ban on 3- and 4-part names is mandatory rather than optional.',
+      },
+      {
+        title: 'A live test on a free tier',
+        body: 'Fifteen test questions are asked as the role each one names, and the action and tool the assistant picks are compared with the expected ones. On Groq’s free tier (about 100 requests a day) all 15 passed after the prompt and code fixes the first runs led to.',
+      },
+    ],
+    links: [],
+  },
+  {
+    slug: 'kpi-dashboard',
+    code: 'CF-03',
+    name: 'Production KPI Dashboard',
+    kind: 'Manufacturing analytics dashboard',
+    period: '2026',
+    status: { label: 'Complete · sample data and CSV', tone: 'shipped' },
+    summary:
+      'A production KPI dashboard: OEE with availability, performance and quality, output against plan, yield, scrap and downtime, with trends, a loss waterfall, Pareto charts and a line-by-day heat map. It runs on generated sample data or an imported CSV, and the data source sits behind one function so an API or MES feed can replace it without touching the charts.',
+    problem:
+      'Production figures are recorded per line, shift and day, and averaging percentages across them gives wrong totals. Supervisors need to see at a glance which line is losing time, why, and whether it is improving — on a desk screen or on a TV on the shop floor.',
+    solution: [
+      'React 18 + Vite with Ant Design 5 and Recharts 3. All KPI math lives in one module with its own tests.',
+      'When lines, shifts or days are combined, raw minutes and quantities are summed first and ratios computed afterwards — never an average of percentages.',
+      'Global filters for date range (with presets), plant, line and shift. Clicking a line in the OEE ranking filters the whole dashboard, and every chart can switch to a data table.',
+      'CSV import with a downloadable template: one row per line, shift and day; invalid rows are skipped and listed.',
+      'Light, dark and system themes with a palette checked for color-blind readers; ?theme=dark pins the dark theme for a shop-floor TV.',
+    ],
+    architecture: {
+      caption: 'Every chart reads the same filtered records through one KPI module.',
+      layers: [
+        {
+          label: 'Data',
+          nodes: [
+            { name: 'Sample generator', note: 'lines · shifts · days' },
+            { name: 'CSV import', note: 'Papa Parse · row checks' },
+            { name: 'API / MES', note: 'drop-in replacement' },
+          ],
+        },
+        {
+          label: 'KPI engine',
+          nodes: [
+            { name: 'kpi.js', note: 'sum first, divide last' },
+            { name: 'useDashboard', note: 'filters · grouping' },
+          ],
+        },
+        {
+          label: 'Views',
+          nodes: [
+            { name: 'OEE & KPI tiles', note: 'targets · trend' },
+            { name: 'Trend · waterfall · Pareto', note: 'Recharts' },
+            { name: 'Heat map · line table', note: 'sortable' },
+          ],
+        },
+      ],
+    },
+    stack: ['JavaScript', 'React 18', 'Vite', 'Ant Design 5', 'Recharts 3', 'Day.js', 'Papa Parse', 'Node test runner'],
+    features: [
+      { name: 'OEE card: availability, performance, quality, target line, previous-period comparison', status: 'shipped' },
+      { name: 'KPI tiles: output, plan attainment, first-pass and final yield, scrap, downtime, UPH', status: 'shipped' },
+      { name: 'OEE trend by day, grouped by week for ranges over 62 days', status: 'shipped' },
+      { name: 'Loss waterfall from planned time to effective time', status: 'shipped' },
+      { name: 'Output against plan; OEE ranking by line with click-to-filter', status: 'shipped' },
+      { name: 'Pareto of downtime causes and defect types', status: 'shipped' },
+      { name: 'Heat map of OEE by line and day or week; sortable detail table with totals', status: 'shipped' },
+      { name: 'CSV import with template and row-level error list', status: 'shipped' },
+      { name: 'Light, dark and system themes', status: 'shipped' },
+      { name: 'Live data from an API or MES', status: 'planned' },
+    ],
+    decisions: [
+      {
+        title: 'Sum first, divide last',
+        why: 'Averaging the OEE of each line weighs a short shift the same as a full one. Combined figures are computed from summed minutes and quantities, and a test checks it.',
+      },
+      {
+        title: 'Keep the data source behind one function',
+        why: 'The dashboard only needs records in one documented schema, so replacing the sample generator with an API or MES call leaves every calculation and chart unchanged.',
+      },
+      {
+        title: 'A table behind every chart',
+        why: 'Each chart can switch to the numbers it shows, so values can be read exactly instead of estimated from bar heights.',
+      },
+      {
+        title: 'Targets and lists in configuration',
+        why: 'KPI targets, OEE status thresholds, shifts, downtime causes and defect types are set in one config file rather than in the components.',
+      },
+    ],
+    challenges: [
+      {
+        title: 'Long date ranges',
+        body: 'A daily trend over several months becomes unreadable, so the OEE trend and heat map switch from days to weeks when the range is longer than 62 days.',
+      },
+      {
+        title: 'Imperfect exports',
+        body: 'Real CSV exports contain bad rows. Rows that fail validation are skipped and listed with the reason, so one bad line does not block the whole import.',
       },
     ],
     links: [],
